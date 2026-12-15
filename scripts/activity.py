@@ -17,7 +17,7 @@ query($login: String!) {
   }
 }
 """
-COLORS = ('#2a223e', '#72439e', '#c4508b', '#ff795c', '#ffcf70')
+COLORS = ('#282828', '#666666', '#999999', '#c6c6c6', '#ffffff')
 BINS = (1, 2, 4, 8)
 MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
 
@@ -49,16 +49,16 @@ def streaks(counts):
 
 # Original pixel icons. The flame's lower edge is fixed while its tip flickers.
 ICONS = [
-    '<path fill="#bf9af7" d="M0 18h12V9h6V3h12v6h6v9h12v6H36v9h-6v6H18v-6h-6v-9H0Z"/>'
-    '<path fill="#241738" d="M18 9h12v24H18Z"/>',
-    '<path fill="#ee72a1" d="M0 6h9V0h6v6h18V0h6v6h9v36H0Z"/>'
-    '<path fill="#261730" d="M5 16h38v21H5Z"/>'
-    '<path fill="#ffadde" d="M11 21h6v5h-6zm10 0h6v5h-6zm10 0h6v5h-6zM11 29h6v5h-6zm10 0h6v5h-6z"/>',
-    '<g class="fire"><path fill="#ff6446" d="M5 34V18h5v5h5V12h5V0h6v5h5v7h5v10h4v-6h4v19h-5v6h-6v4H15v-4h-5v-7Z"/>'
-    '<path fill="#ffba51" d="M14 39V28h5v-6h5v-7h4v10h5v5h3v9h-5v6H19v-6Z"/>'
-    '<path fill="#fff2aa" d="M21 45V34h4v-5h3v7h3v9Z"/></g>',
-    '<path fill="#ffd07b" d="M10 1h28v5h10v16h-6v5h-9v5h-6v7h10v5H11v-5h10v-7h-6v-5H6v-5H0V6h10ZM5 11v7h5v4h4v-5h-4v-6Zm38 0h-5v6h-4v5h4v-4h5Z" fill-rule="evenodd"/>'
-    '<path fill="#fff2c0" d="M16 6h5v13h-5Z"/>'
+    '<path fill="#f9f9f9" d="M0 18h12V9h6V3h12v6h6v9h12v6H36v9h-6v6H18v-6h-6v-9H0Z"/>'
+    '<path fill="#111111" d="M18 9h12v24H18Z"/>',
+    '<path fill="#dedede" d="M0 6h9V0h6v6h18V0h6v6h9v36H0Z"/>'
+    '<path fill="#0e0e0e" d="M5 16h38v21H5Z"/>'
+    '<path fill="#f7f7f7" d="M11 21h6v5h-6zm10 0h6v5h-6zm10 0h6v5h-6zM11 29h6v5h-6zm10 0h6v5h-6z"/>',
+    '<g class="fire"><path fill="#a7a7a7" d="M5 34V18h5v5h5V12h5V0h6v5h5v7h5v10h4v-6h4v19h-5v6h-6v4H15v-4h-5v-7Z"/>'
+    '<path fill="#111111" d="M14 39V28h5v-6h5v-7h4v10h5v5h3v9h-5v6H19v-6Z"/>'
+    '<path fill="#ffffff" d="M21 45V34h4v-5h3v7h3v9Z"/></g>',
+    '<path fill="#e7e7e7" d="M10 1h28v5h10v16h-6v5h-9v5h-6v7h10v5H11v-5h10v-7h-6v-5H6v-5H0V6h10ZM5 11v7h5v4h4v-5h-4v-6Zm38 0h-5v6h-4v5h4v-4h5Z" fill-rule="evenodd"/>'
+    '<path fill="#7c7c7c" d="M16 6h5v13h-5Z"/>'
 ]
 
 
@@ -67,7 +67,7 @@ ICONS = [
 LETTERS = json.loads(Path(__file__).with_name('lettering.json').read_text())
 
 
-def lettering(x, y, value, size=18, fill='#d3c8e1', bold=False, center=False):
+def lettering(x, y, value, size=18, fill='#cccccc', bold=False, center=False):
     font = LETTERS['outfit' if bold else 'dm-sans']
     scale = size / 1000
     cursor, glyphs = 0, []
@@ -128,8 +128,8 @@ def snake(board, mobile):
              '.game{display:inline}', '.food{transform-box:fill-box;transform-origin:center}',
              f'.play{{animation-duration:{duration:.3f}s;animation-timing-function:linear;'
              'animation-iteration-count:infinite}']
-    colors = ['#a3ffbd', '#75ffb8', '#47f9b7', '#2fe9b9', '#22d6bc',
-              '#1ac7bd', '#22b6c1', '#2da4c1', '#4392c5', '#5981c9', '#706dc5']
+    colors = ['#ffffff', '#f5f5f5', '#ebebeb', '#e1e1e1', '#d7d7d7',
+              '#cdcdcd', '#c3c3c3', '#b9b9b9', '#afafaf', '#a5a5a5', '#9b9b9b']
 
     def at(t):
         return f'{100*t/(run+32):.3f}%'
@@ -173,15 +173,16 @@ def snake(board, mobile):
             sprites.append(f'<g class="play" style="animation-name:walk{index};animation-delay:{delay:.3f}s" opacity="0">')
             if j:
                 growth = f' class="play" style="animation-name:grow{j}"' if j in thresholds else ''
-                sprites.append(f'<rect x="{-size/2}" y="{-size/2}" width="{size}" height="{size}" '
-                               f'rx="5" fill="{colors[j]}"{growth}/>')
+                sprites.append(f'<g{growth}><rect x="{-size/2}" y="{-size/2}" width="{size}" height="{size}" '
+                               f'rx="6" stroke="#080808" stroke-width="1" fill="{colors[j]}"/>'
+                               '<path fill="#1a1a1a" d="M0-3 3 0 0 3-3 0Z"/></g>')
             else:
                 sprites.append(f'<g class="play" style="animation-name:face{index};animation-timing-function:steps(1)">'
-                               '<path fill="none" stroke="#ff7890" stroke-width="2" stroke-linecap="round" '
+                               '<path fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" '
                                'd="M9 0h5l3-2m-3 2 3 2"/>'
-                               '<rect x="-11" y="-11" width="23" height="22" rx="7" fill="#b4ff90" stroke="#12243d"/>'
-                               '<rect x="-7" y="-9" width="10" height="2" rx="1" fill="#ebffc9"/>'
-                               '<path fill="#171229" d="M3-8h5v5H3zM3 3h5v5H3z"/>'
+                               '<rect x="-11" y="-11" width="23" height="22" rx="7" fill="#ffffff" stroke="#000000" stroke-width="2"/>'
+                               '<rect x="-7" y="-9" width="10" height="2" rx="1" fill="#cccccc"/>'
+                               '<path fill="#000000" d="M3-8h5v5H3zM3 3h5v5H3z"/>'
                                '<path fill="white" d="M6-7h2v2H6zM6 4h2v2H6z"/></g>')
             sprites.append('</g>')
         start += len(part) + length + 2
@@ -205,18 +206,18 @@ def snake(board, mobile):
             f'{at(time+.6)}{{opacity:1;transform:scale(1)}}',
             f'{at(time+2.6)},100%{{opacity:0;transform:scale(1.5)}}'])
         effects.append(f'<g transform="translate({x+8} {y+8})"><path class="play" opacity="0" '
-                       f'style="animation-name:pop{i}" fill="#ffe99a" '
+                       f'style="animation-name:pop{i}" fill="#ffffff" '
                        'd="M-13-12h4v4h-4zM9 8h4v4H9zM-12 9h3v3h-3zM9-12h3v3H9z"/></g>')
 
     # An apple and a running score count active days, regardless of contribution count.
     x, y = (497, 647) if mobile else (574, 356)
     score = [f'<g transform="translate({x} {y})">',
-             '<path fill="#ff6868" d="M-76-6h5v-4h7v2h5v-2h7v4h4V5h-3v5h-4v3h-6v-2h-4v2h-6v-3h-3V5h-2Z"/>'
-             '<path fill="#a1f889" d="M-62-12v-5h4v-3h7v5h-4v3Z"/>'
-             '<path fill="#fff2bc" d="M-72-4h3v5h-3Z"/>',
+             '<path fill="#eeeeee" d="M-76-6h5v-4h7v2h5v-2h7v4h4V5h-3v5h-4v3h-6v-2h-4v2h-6v-3h-3V5h-2Z"/>'
+             '<path fill="#b3b3b3" d="M-62-12v-5h4v-3h7v5h-4v3Z"/>'
+             '<path fill="#777777" d="M-72-4h3v5h-3Z"/>',
              lettering(3, 7, '/ '+str(len(food)), 20)]
     # Reuse digit outlines instead of duplicating the glyph paths for every score.
-    defs = ''.join(f'<g id="digit{n}">{lettering(0,0,n,23,"#fff2d2",True,True)}</g>' for n in range(10))
+    defs = ''.join(f'<g id="digit{n}">{lettering(0,0,n,23,"#ffffff",True,True)}</g>' for n in range(10))
     score.append(f'<defs>{defs}</defs>')
     for i, time in enumerate([0]+[t for t, _ in bites]):
         end = bites[i][0] if i < len(bites) else run + 9
@@ -244,7 +245,10 @@ def render(days, mobile=False):
 <title id="title">Contribution snake · GitHub activity over the last year</title>
 <desc id="desc">{summary} The snake scores one point per active day.</desc>
 <defs>
-  <linearGradient id="sky" x2="1" y2=".35"><stop stop-color="#100e25"/><stop offset=".62" stop-color="#1b112b"/><stop offset="1" stop-color="#32172f"/></linearGradient>
+  <linearGradient id="sky" x2="1" y2=".35"><stop stop-color="#080808"/><stop offset=".62" stop-color="#0e0e0e"/><stop offset="1" stop-color="#161616"/></linearGradient>
+  <pattern id="tone" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+    <circle cx="2" cy="2" r="1.2" fill="#fff" opacity=".15"/>
+  </pattern>
 </defs>
 <style>
 @keyframes flicker{{0%,100%{{transform:scale(1)}} 35%{{transform:scale(.96,1.10)}} 70%{{transform:scale(1.06,.92)}}}}
@@ -253,19 +257,21 @@ def render(days, mobile=False):
 }}
 #still:target * {{animation:none !important}}
 </style>
-<rect width="{width}" height="{height}" rx="20" fill="url(#sky)"/>
+<rect width="{width}" height="{height}" rx="6" fill="url(#sky)"/>
+<path d="M{width-174} 0H{width}V114Z M0 {height-64}v64h142Z" fill="url(#tone)"/>
+<rect x="2" y="2" width="{width-4}" height="{height-4}" rx="4" fill="none" stroke="#777" stroke-width="2"/>
 """]
     add = parts.append
 
     dividers = ('M323 28v165M30 211h586M30 414h586M30 610h586' if mobile else
                 'M293 33v60M573 33v60M864 33v60M44 121h1112M44 322h1112')
-    add(f'<path stroke="#46314d" d="{dividers}"/>')
+    add(f'<path stroke="#4d4d4d" d="{dividers}"/>')
 
     def text(x, y, value, style=''):
         if style == 'number':
-            add(lettering(x, y, value, 44, '#fff5e8', bold=True))
+            add(lettering(x, y, value, 44, '#ffffff', bold=True))
         elif style == 'label':
-            add(lettering(x, y, value, 20, '#ebdfef'))
+            add(lettering(x, y, value, 20, '#dedede'))
         else:
             add(lettering(x, y, value, 19))
 
@@ -311,7 +317,7 @@ def render(days, mobile=False):
             add(f'<rect {geometry} fill="{COLORS[0]}"/>')
         attrs = f' id="d{col}-{row}" class="play food"' if count else ''
         if count and i >= len(days) - current - int(not counts[-1]):
-            attrs += ' stroke="#ffdda0" stroke-width="2"'
+            attrs += ' stroke="#ffffff" stroke-width="2" stroke-dasharray="4 2"'
         add(f'<rect {geometry} fill="{COLORS[level]}"{attrs}><title>{day} · {count}</title></rect>')
 
     def stamp(d):
@@ -336,7 +342,7 @@ def render(days, mobile=False):
 
 
 if __name__ == '__main__':
-    assets = Path(__file__).resolve().parents[1] / 'assets'
+    assets = Path(__file__).resolve().parents[1] / 'assets' / 'manga'
     days = calendar()
     (assets / 'activity.svg').write_text(render(days), encoding='utf-8')
     (assets / 'activity-mobile.svg').write_text(render(days, mobile=True), encoding='utf-8')

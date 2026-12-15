@@ -25,7 +25,7 @@ jobs:
         run: python3 scripts/activity.py
       - name: Update the image if it changed
         run: |
-          git add assets/activity.svg assets/activity-mobile.svg
+          git add assets/manga/activity.svg assets/manga/activity-mobile.svg
           git diff --cached --quiet && exit 0
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
