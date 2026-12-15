@@ -22,13 +22,39 @@ I’m Parampreet, a full-stack developer from Punjab. I build web apps, real-tim
   </picture>
 </a>
 
-## Things I’ve built
+## Selected projects
 
-**[TisiOps](https://github.com/ParampreetSingh23/TisiOps)** · `TypeScript` `Terraform` `BullMQ`<br>
-An AI agent drafts a deployment plan. You review it before a worker provisions an EC2 instance and deploys the app with Docker. The agent never gets a shell.
+<a href="https://github.com/ParampreetSingh23/TisiOps">
+  <picture>
+    <source media="(max-width: 600px)" srcset="./assets/projects/tisiops-mobile.png">
+    <img width="100%" src="./assets/projects/tisiops.png" alt="TisiOps — Describe your app in plain English. Approve the AI’s plan to provision an EC2 instance and deploy with Docker. TypeScript, Terraform, BullMQ. View repository.">
+  </picture>
+</a>
 
-**[PortfolioOS](https://github.com/ParampreetSingh23/protfolio-astrojs/tree/rewamp)** · `Astro` `TypeScript`<br>
-I turned my [portfolio](https://portfolio.parampreetsingh.dev/) into a Linux desktop. Open the terminal and run `./github.sh` to see my GitHub profile inside a browser inside your browser.
+<a href="https://github.com/ParampreetSingh23/HospitalInformationManagementSystem">
+  <picture>
+    <source media="(max-width: 600px)" srcset="./assets/projects/hims-mobile.png">
+    <img width="100%" src="./assets/projects/hims.png" alt="Hospital Information Management System (HIMS) — A hospital demo that follows a patient from check-in to discharge. Staff can book beds, record payments and check open balances. Next.js, Prisma, PostgreSQL. View repository.">
+  </picture>
+</a>
 
-**[CampusBarter](https://github.com/ParampreetSingh23/CampusBarter)** · `React` `Node.js` `PostgreSQL`<br>
-A campus marketplace where students can list what they’re selling, find something to trade and work out a swap over live chat.
+<a href="https://github.com/kunal-arora-1411/civic-pulse">
+  <picture>
+    <source media="(max-width: 600px)" srcset="./assets/projects/civicpulse-mobile.png">
+    <img width="100%" src="./assets/projects/civicpulse.png" alt="CivicPulse — Residents report street problems with a photo and a pin. I built the email alerts that tell city staff when a job is assigned to them. FastAPI, PostGIS, Next.js. View repository.">
+  </picture>
+</a>
+
+<a href="https://github.com/ParampreetSingh23/protfolio-astrojs/tree/rewamp">
+  <picture>
+    <source media="(max-width: 600px)" srcset="./assets/projects/portfolio-mobile.png">
+    <img width="100%" src="./assets/projects/portfolio.png" alt="PortfolioOS — I turned my portfolio into a Linux desktop. Open the terminal and run ./github.sh to browse my GitHub profile inside the site. Astro, TypeScript, Cloudflare. View repository.">
+  </picture>
+</a>
+
+## My tech stack
+
+<picture>
+    <source media="(max-width: 600px)" srcset="./assets/projects/tools-mobile.png">
+    <img width="100%" src="./assets/projects/tools.png" alt="TypeScript, Java, Python, React, Next.js, Node.js, PostgreSQL, Redis, Docker, Terraform, AWS, Kubernetes">
+  </picture>
