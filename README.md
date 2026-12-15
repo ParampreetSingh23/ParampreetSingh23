@@ -18,7 +18,7 @@ I’m Parampreet, a full-stack developer from Punjab. I build web apps, real-tim
     <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/activity-mobile.svg#still">
     <source media="(prefers-reduced-motion: reduce)" srcset="./assets/activity.svg#still">
     <source media="(max-width: 600px)" srcset="./assets/activity-mobile.svg">
-    <img width="100%" src="./assets/activity.svg" alt="GitHub contributions over the last year, with active days, current streak and longest streak in that period. Gold outlines mark the current streak.">
+    <img width="100%" src="./assets/activity.svg" alt="GitHub activity over the past year. The snake scores a point for each active day. The stats show total contributions, active days, current streak and longest streak for the period.">
   </picture>
 </a>
 

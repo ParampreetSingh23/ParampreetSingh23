@@ -62,6 +62,176 @@ ICONS = [
 ]
 
 
+# These outlines keep Outfit and DM Sans consistent in standalone SVG images.
+# See FONT-LICENSE.txt for credits and the SIL Open Font License.
+LETTERS = json.loads(Path(__file__).with_name('lettering.json').read_text())
+
+
+def lettering(x, y, value, size=18, fill='#d3c8e1', bold=False, center=False):
+    font = LETTERS['outfit' if bold else 'dm-sans']
+    scale = size / 1000
+    cursor, glyphs = 0, []
+    for char in str(value):
+        advance, path = font[char]
+        if path:
+            glyphs.append(f'<path transform="translate({cursor})" d="{path}"/>')
+        cursor += advance
+    if center:
+        x -= cursor * scale / 2
+    return (f'<g transform="translate({x:.2f} {y}) scale({scale})" fill="{fill}">'
+            + ''.join(glyphs) + '</g>')
+
+
+def route(food):
+    """Shortest forward-only route visiting every occupied day without self-crossing.
+
+    Each week can be traversed vertically once. Carry the cheapest entry path
+    for each possible exit row into the next week.
+    """
+    if not food:
+        return []
+    first = max(0, min(food)[0] - 4)
+    paths = {row: [] for row in range(7)}
+    for col in range(first, max(food)[0] + 1):
+        rows = [r for r in range(7) if (col, r) in food]
+        next_paths = {}
+        for entry, prev in paths.items():
+            for end in range(7):
+                step = 1 if entry <= end else -1
+                span = range(entry, end + step, step)
+                if all(row in span for row in rows):
+                    candidate = prev + [(col, r) for r in span]
+                    if end not in next_paths or len(candidate) < len(next_paths[end]):
+                        next_paths[end] = candidate
+        paths = next_paths
+    return min(paths.values(), key=len)
+
+
+def snake(board, mobile):
+    """One timeline drives the head, delayed segments, bites and score."""
+    food = {key for key, (_x, _y, n) in board.items() if n}
+    if not food:
+        return ''
+    # Split the path at the mobile calendar break instead of jumping across the image.
+    track = route(food)
+    segments = []
+    for cell in track:
+        if not segments or board[cell][0] < board[segments[-1][-1]][0]:
+            segments.append([])
+        segments[-1].append(cell)
+    tick = .115
+    length = 11
+    run = sum(len(part) + length + 2 for part in segments)
+    duration = (run + 32) * tick
+    frames, effects, sprites, bites = [], [], [], []
+    style = ['.game{display:none}', '@media (prefers-reduced-motion:no-preference){',
+             '.game{display:inline}', '.food{transform-box:fill-box;transform-origin:center}',
+             f'.play{{animation-duration:{duration:.3f}s;animation-timing-function:linear;'
+             'animation-iteration-count:infinite}']
+    colors = ['#a3ffbd', '#75ffb8', '#47f9b7', '#2fe9b9', '#22d6bc',
+              '#1ac7bd', '#22b6c1', '#2da4c1', '#4392c5', '#5981c9', '#706dc5']
+
+    def at(t):
+        return f'{100*t/(run+32):.3f}%'
+
+    def animation(name, rules):
+        frames.append('@keyframes ' + name + '{' + ''.join(rules) + '}')
+
+    # Start with a short tail. Reveal extra segments as the score rises.
+    thresholds = {j: 1 + (j-5)*len(food)//7 for j in range(5, length)}
+    start = 1
+    for index, part in enumerate(segments):
+        moves, headings = [], []
+        angle = None
+        for k, pos in enumerate(part):
+            x, y, count = board[pos]
+            time = start + k
+            if count:
+                bites.append((time, pos))
+            if k + 1 < len(part):
+                dy = part[k+1][1] - pos[1]
+                if angle != dy:
+                    headings.append(f'{at(time)}{{transform:rotate({90*dy}deg)}}')
+                    angle = dy
+            # Only turns need keyframes since all straight runs are at constant speed.
+            if k == 0 or k == len(part)-1 or part[k+1][1]-pos[1] != pos[1]-part[k-1][1]:
+                moves.append(f'{at(time)}{{transform:translate({x+8}px,{y+8}px)}}')
+        headings.insert(0,'0%{transform:rotate(0deg)}')
+        headings.append('100%{transform:rotate(0deg)}')
+        animation(f'face{index}', headings)
+        # Hold a segment at its endpoint while it fades so the tail disappears in order.
+        last = start + len(part) - 1
+        x0, y0, _ = board[part[0]]
+        x1, y1, _ = board[part[-1]]
+        moves.insert(0, f'0%,{at(start-.5)}{{opacity:0;transform:translate({x0+8}px,{y0+8}px)}}')
+        moves.append(f'{at(start)},{at(last)}{{opacity:1}}')
+        moves.append(f'{at(last+.75)},100%{{opacity:0;transform:translate({x1+8}px,{y1+8}px)}}')
+        animation(f'walk{index}', moves)
+        for j in reversed(range(length)):
+            size = 18 if j < 4 else 22 - j
+            delay = j * tick
+            sprites.append(f'<g class="play" style="animation-name:walk{index};animation-delay:{delay:.3f}s" opacity="0">')
+            if j:
+                growth = f' class="play" style="animation-name:grow{j}"' if j in thresholds else ''
+                sprites.append(f'<rect x="{-size/2}" y="{-size/2}" width="{size}" height="{size}" '
+                               f'rx="5" fill="{colors[j]}"{growth}/>')
+            else:
+                sprites.append(f'<g class="play" style="animation-name:face{index};animation-timing-function:steps(1)">'
+                               '<path fill="none" stroke="#ff7890" stroke-width="2" stroke-linecap="round" '
+                               'd="M9 0h5l3-2m-3 2 3 2"/>'
+                               '<rect x="-11" y="-11" width="23" height="22" rx="7" fill="#b4ff90" stroke="#12243d"/>'
+                               '<rect x="-7" y="-9" width="10" height="2" rx="1" fill="#ebffc9"/>'
+                               '<path fill="#171229" d="M3-8h5v5H3zM3 3h5v5H3z"/>'
+                               '<path fill="white" d="M6-7h2v2H6zM6 4h2v2H6z"/></g>')
+            sprites.append('</g>')
+        start += len(part) + length + 2
+
+    for segment, threshold in thresholds.items():
+        when = bites[threshold - 1][0]
+        animation(f'grow{segment}', [f'0%,{at(when)}{{opacity:0}}',
+                                      f'{at(when+.65)},100%{{opacity:1}}'])
+
+    # The grid fills back in from left to right before the next round.
+    for i, (time, pos) in enumerate(bites):
+        x, y, _ = board[pos]
+        appear = run + 10 * i / len(bites)
+        animation(f'bite{i}', [
+            f'0%,{at(time-.025)}{{opacity:1;transform:scale(1)}}',
+            f'{at(time+.025)},{at(appear)}{{opacity:0;transform:scale(.2)}}',
+            f'{at(appear+3)},100%{{opacity:1;transform:scale(1)}}'])
+        style.append(f'#d{pos[0]}-{pos[1]}{{animation-name:bite{i}}}')
+        animation(f'pop{i}', [
+            f'0%,{at(time-.1)}{{opacity:0;transform:scale(.5)}}',
+            f'{at(time+.6)}{{opacity:1;transform:scale(1)}}',
+            f'{at(time+2.6)},100%{{opacity:0;transform:scale(1.5)}}'])
+        effects.append(f'<g transform="translate({x+8} {y+8})"><path class="play" opacity="0" '
+                       f'style="animation-name:pop{i}" fill="#ffe99a" '
+                       'd="M-13-12h4v4h-4zM9 8h4v4H9zM-12 9h3v3h-3zM9-12h3v3H9z"/></g>')
+
+    # An apple and a running score count active days, regardless of contribution count.
+    x, y = (497, 647) if mobile else (574, 356)
+    score = [f'<g transform="translate({x} {y})">',
+             '<path fill="#ff6868" d="M-76-6h5v-4h7v2h5v-2h7v4h4V5h-3v5h-4v3h-6v-2h-4v2h-6v-3h-3V5h-2Z"/>'
+             '<path fill="#a1f889" d="M-62-12v-5h4v-3h7v5h-4v3Z"/>'
+             '<path fill="#fff2bc" d="M-72-4h3v5h-3Z"/>',
+             lettering(3, 7, '/ '+str(len(food)), 20)]
+    # Reuse digit outlines instead of duplicating the glyph paths for every score.
+    defs = ''.join(f'<g id="digit{n}">{lettering(0,0,n,23,"#fff2d2",True,True)}</g>' for n in range(10))
+    score.append(f'<defs>{defs}</defs>')
+    for i, time in enumerate([0]+[t for t, _ in bites]):
+        end = bites[i][0] if i < len(bites) else run + 9
+        reset = '0%,100%{opacity:0}' if i else at(run + 9) + ',100%{opacity:1}'
+        animation(f'score{i}', [reset, f'{at(time)}{{opacity:1}}{at(end)}{{opacity:0}}'])
+        score.append(f'<g class="play" opacity="0" style="animation-name:score{i};animation-timing-function:steps(1)">')
+        for j, digit in enumerate(reversed(str(i))):
+            score.append(f'<use href="#digit{digit}" x="{-13-15*j}" y="7"/>')
+        score.append('</g>')
+    score.append('</g>')
+    style.extend(['}', '#still:target .game{display:none}'])
+    return ('<style>\n' + '\n'.join(frames + style) + '\n</style>\n<g class="game">\n'
+            + '\n'.join(effects + sprites + score) + '\n</g>')
+
+
 def render(days, mobile=False):
     width, height = (646, 734) if mobile else (1200, 392)
     start, stop = days[0][0], days[-1][0]
@@ -71,23 +241,15 @@ def render(days, mobile=False):
     summary = (f'{start} to {stop}. {sum(counts):,} contributions on {active} days. '
                f'Current streak: {current} days. Longest in this period: {best} days.')
     parts = [f"""<svg id="still" xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-labelledby="title desc">
-<title id="title">GitHub activity over the last year</title>
-<desc id="desc">{summary}</desc>
+<title id="title">Contribution snake · GitHub activity over the last year</title>
+<desc id="desc">{summary} The snake scores one point per active day.</desc>
 <defs>
   <linearGradient id="sky" x2="1" y2=".35"><stop stop-color="#100e25"/><stop offset=".62" stop-color="#1b112b"/><stop offset="1" stop-color="#32172f"/></linearGradient>
 </defs>
 <style>
-text{{font-family:ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace;font-size:17px;fill:#c8bcd9}}
-.number{{font-family:Arial,Helvetica,sans-serif;font-size:42px;font-weight:700;letter-spacing:-1px;fill:#fff5e8}}
-.label{{font-family:Arial,Helvetica,sans-serif;font-size:19px;fill:#ebdfef}}
-@keyframes shimmer{{0%,13%,100%{{opacity:0}} 4%{{opacity:.82}}}}
 @keyframes flicker{{0%,100%{{transform:scale(1)}} 35%{{transform:scale(.96,1.10)}} 70%{{transform:scale(1.06,.92)}}}}
-@keyframes pulse{{50%{{stroke-opacity:.35}}}}
-.spark{{opacity:0}}
 @media (prefers-reduced-motion:no-preference){{
-  .spark{{animation:shimmer 7s ease-out infinite}}
   .fire{{transform-origin:24px 45px;animation:flicker 1.4s steps(3) infinite}}
-  .run{{animation:pulse 2.4s ease-in-out infinite}}
 }}
 #still:target * {{animation:none !important}}
 </style>
@@ -100,7 +262,12 @@ text{{font-family:ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monos
     add(f'<path stroke="#46314d" d="{dividers}"/>')
 
     def text(x, y, value, style=''):
-        add(f'<text x="{x}" y="{y}" {style}>{value}</text>')
+        if style == 'number':
+            add(lettering(x, y, value, 44, '#fff5e8', bold=True))
+        elif style == 'label':
+            add(lettering(x, y, value, 20, '#ebdfef'))
+        else:
+            add(lettering(x, y, value, 19))
 
     for i, (x, n, label) in enumerate([(59, sum(counts), 'Contributions'), (340, active, 'Active days'),
                                         (617, current, 'Current streak'), (910, best, 'Longest streak')]):
@@ -108,10 +275,10 @@ text{{font-family:ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monos
             x = 45 + i % 2 * 308
         add(f'<g transform="translate(0 {i // 2 * 89 if mobile else 0})">')
         add(f'<g transform="translate({x} 40)">{ICONS[i]}</g>')
-        text(x + 69, 64, f'{n:,}', 'class="number"')
+        text(x + 69, 64, f'{n:,}', 'number')
         if i >= 2:
-            text(x + 76 + 23 * len(str(n)), 63, 'day' if n == 1 else 'days', 'class="label"')
-        text(x + 70, 92, label, 'class="label"')
+            text(x + 78 + sum(LETTERS["outfit"][d][0] for d in str(n)) * .044, 63, 'day' if n == 1 else 'days', 'label')
+        text(x + 70, 92, label, 'label')
 
         add('</g>')
 
@@ -125,6 +292,7 @@ text{{font-family:ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monos
     for row, name in [(1, 'Mon'), (3, 'Wed'), (5, 'Fri')]:
         for block in range(2 if mobile else 1):
             text(left - 57, top + 13 + row * 20 + block * 198, name)
+    board = {}
     last_label = -4
     for i, (day, count) in enumerate(days):
         col, row = divmod(i + offset, 7)
@@ -138,26 +306,31 @@ text{{font-family:ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monos
             last_label = local_col
         level = sum(count >= threshold for threshold in BINS)
         geometry = f'x="{x}" y="{y}" width="16" height="16" rx="3"'
-        highlight = ''
+        board[col, row] = (x, y, count)
+        if count:
+            add(f'<rect {geometry} fill="{COLORS[0]}"/>')
+        attrs = f' id="d{col}-{row}" class="play food"' if count else ''
         if count and i >= len(days) - current - int(not counts[-1]):
-            highlight = ' class="run" stroke="#ffdda0" stroke-width="2"'
-        add(f'<rect {geometry} fill="{COLORS[level]}"{highlight}><title>{day} · {count}</title></rect>')
-        delay = col * .089 + row * .035
-        color = '#fff3b0' if count else '#c792ff22'
-        add(f'<rect {geometry} fill="{color}" class="spark" style="animation-delay:{delay:.2f}s"/>')
+            attrs += ' stroke="#ffdda0" stroke-width="2"'
+        add(f'<rect {geometry} fill="{COLORS[level]}"{attrs}><title>{day} · {count}</title></rect>')
 
     def stamp(d):
         return f'{d.day} {MONTHS[d.month-1]} {d.year}'
 
-    if mobile:
-        text(323, 650, f'{stamp(start)} – {stamp(stop)}', 'text-anchor="middle"')
-    else:
-        text(45, 362, f'{stamp(start)} – {stamp(stop)}')
+    text(45, 653 if mobile else 362, f'{stamp(start)} – {stamp(stop)}')
     for i, label in enumerate(['0', '1', '2–3', '4–7', '8+']):
         x = 741 + i * 87 if not mobile else 60 + i * 118
         y = height - 44
         add(f'<rect x="{x}" y="{y}" width="16" height="16" rx="3" fill="{COLORS[i]}"/>')
         text(x + 25, y + 14, label)
+    # Complete partial weeks with invisible, unscored squares. The snake
+    # can turn through these positions without inventing any dated cells.
+    for col in (0, columns - 1):
+        block, local_col = divmod(col, per_row)
+        x = left + round(local_col * pitch)
+        for row in range(7):
+            board.setdefault((col, row), (x, top + block * 198 + row * 20, 0))
+    add(snake(board, mobile))
     add('</svg>')
     return '\n'.join(parts) + '\n'
 
